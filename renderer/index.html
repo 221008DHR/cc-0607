@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self'">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ── Title Bar ────────────────────────────── -->
+  <div id="titlebar">
+    <div class="titlebar-drag">
+      <span class="titlebar-icon">🍅</span>
+      <span class="titlebar-text">番茄钟</span>
+    </div>
+    <div class="titlebar-controls">
+      <button id="btn-pin" class="titlebar-btn" title="始终置顶">📌</button>
+      <button id="btn-settings" class="titlebar-btn" title="设置">⚙</button>
+      <button id="btn-minimize" class="titlebar-btn" title="最小化">─</button>
+      <button id="btn-close" class="titlebar-btn btn-close" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <!-- ── Main Content ─────────────────────────── -->
+  <div id="app">
+    <!-- Left: Timer -->
+    <div id="timer-panel">
+      <div id="timer-ring">
+        <svg viewBox="0 0 200 200" class="progress-ring">
+          <circle class="progress-ring-bg" cx="100" cy="100" r="90" />
+          <circle id="progress-ring-fill" class="progress-ring-fill work" cx="100" cy="100" r="90" />
+        </svg>
+        <div id="timer-display">
+          <span id="timer-minutes">25</span><span>:</span><span id="timer-seconds">00</span>
+        </div>
+      </div>
+
+      <div id="mode-indicators">
+        <button class="mode-btn active" data-mode="work">
+          <span class="mode-dot work-dot"></span> 工作中
+        </button>
+        <button class="mode-btn" data-mode="shortBreak">
+          <span class="mode-dot break-dot"></span> 短休息
+        </button>
+        <button class="mode-btn" data-mode="longBreak">
+          <span class="mode-dot long-dot"></span> 长休息
+        </button>
+      </div>
+
+      <div id="session-info">
+        第 <span id="session-count">1</span> 个番茄
+      </div>
+
+      <div id="controls">
+        <button id="btn-toggle" class="ctrl-btn btn-start">
+          <span class="btn-icon">▶</span> 开始
+        </button>
+        <button id="btn-reset" class="ctrl-btn btn-reset">
+          <span class="btn-icon">↺</span> 重置
+        </button>
+        <button id="btn-skip" class="ctrl-btn btn-skip">
+          <span class="btn-icon">⏭</span> 跳过
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Tasks & Stats -->
+    <div id="side-panel">
+      <!-- Task List -->
+      <div id="task-section">
+        <div class="section-header">
+          <h3>📋 任务清单</h3>
+          <span id="task-count">0 个任务</span>
+        </div>
+        <div id="task-list"></div>
+        <div id="add-task-row">
+          <input type="text" id="task-input" placeholder="添加新任务..." maxlength="120">
+          <div class="add-task-extra">
+            <input type="number" id="task-pomos" value="1" min="1" max="20" title="预计番茄数">
+            <span class="pomo-label">🍅</span>
+          </div>
+          <button id="btn-add-task">+</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div id="stats-section">
+        <div class="section-header">
+          <h3>📊 今日统计</h3>
+          <span id="stats-date"></span>
+        </div>
+        <div id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🍅</div>
+            <div class="stat-value" id="stat-pomodoros">0</div>
+            <div class="stat-label">已完成</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏱</div>
+            <div class="stat-value" id="stat-minutes">0</div>
+            <div class="stat-label">专注分钟</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-value" id="stat-sessions">0</div>
+            <div class="stat-label">工作时段</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Settings Modal ────────────────────────── -->
+  <div id="settings-overlay" class="hidden">
+    <div id="settings-modal">
+      <div class="modal-header">
+        <h3>⚙ 设置</h3>
+        <button id="btn-close-settings" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label>工作时长（分钟）</label>
+          <input type="number" id="set-work" min="1" max="120" value="25">
+        </div>
+        <div class="setting-group">
+          <label>短休息时长（分钟）</label>
+          <input type="number" id="set-short-break" min="1" max="60" value="5">
+        </div>
+        <div class="setting-group">
+          <label>长休息时长（分钟）</label>
+          <input type="number" id="set-long-break" min="1" max="60" value="15">
+        </div>
+        <div class="setting-group">
+          <label>长休息间隔（几个番茄后）</label>
+          <input type="number" id="set-interval" min="1" max="10" value="4">
+        </div>
+        <div class="setting-group">
+          <label class="toggle-label">
+            <input type="checkbox" id="set-auto-break" checked>
+            <span>自动开始休息</span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <label class="toggle-label">
+            <input type="checkbox" id="set-auto-pomodoro">
+            <span>自动开始番茄</span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <label class="toggle-label">
+            <input type="checkbox" id="set-sound" checked>
+            <span>启用音效</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn-primary">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ────────────────────────────────── -->
+  <div id="toast" class="hidden"></div>
+
+  <audio id="alarm-sound" preload="auto"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
